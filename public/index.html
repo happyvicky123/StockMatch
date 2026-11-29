@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e28">
+  <title>StockMatch | Delivery check</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap brand">
+      <span class="mark" aria-hidden="true">✓</span>
+      <div class="brand-copy">
+        <h1>StockMatch</h1>
+        <span class="flow-credit">Powered by Wispr Flow</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <div class="delivery-intro">
+          <p class="intro" lang="ta">பொருளோட பேரையும், எத்தனை வந்ததுன்னும் சொல்லுங்க.</p>
+          <button id="start-delivery" class="primary start-delivery" type="button">Start delivery check</button>
+        </div>
+      </div>
+      <button id="reset" class="secondary" type="button">Reset order</button>
+    </div>
+    <div class="grid">
+      <section class="card voice" aria-labelledby="voice-title">
+        <h2 id="voice-title">Speak your stock count</h2>
+        <form id="input-form" class="flow-input">
+          <label for="manual">What arrived?</label>
+          <p id="flow-help" class="hint">Click the field and hold <kbd>Ctrl</kbd> + <kbd>Win</kbd> to speak with Wispr Flow. Release to update the order.</p>
+          <textarea id="manual" rows="2" required aria-describedby="flow-help" placeholder="அடுத்த update-ஐ பேசுங்க…"></textarea>
+          <button class="primary" type="submit">Apply typed update</button>
+        </form>
+        <dl class="conversation">
+          <dt>Last heard</dt>
+          <dd id="heard" lang="ta">—</dd>
+          <dt>StockMatch</dt>
+          <dd id="reply" lang="ta" aria-live="polite">பால் packet எத்தனை வந்திருக்கு?</dd>
+        </dl>
+        <button id="replay" class="secondary" type="button">Read aloud</button>
+        <p id="playback-status" class="hint" role="status"></p>
+        <details id="browser-mic">
+          <summary>Use browser microphone instead</summary>
+          <button id="mic" class="mic" type="button" aria-pressed="false">
+            <span class="mic-icon" aria-hidden="true"></span>
+            <span id="mic-label">Start listening</span>
+          </button>
+          <p id="voice-status" class="voice-status" role="status"></p>
+          <button id="finish-turn" class="secondary" type="button" hidden>Finish this turn</button>
+          <p id="live-transcript" class="hint" lang="ta" hidden></p>
+        </details>
+        <section class="history" aria-labelledby="history-title">
+          <h3 id="history-title">Conversation history</h3>
+          <p id="history-empty" class="hint">Your delivery check will appear here, turn by turn.</p>
+          <ol id="history" class="history-list" tabindex="0" aria-labelledby="history-title" hidden></ol>
+        </section>
+        <details>
+          <summary>Voice examples</summary>
+          <ol lang="ta">
+            <li>பால் எட்டு packet வந்திருக்கு. Biscuit அஞ்சு box. அதுல ஒரு box damage.</li>
+            <li>பால் எட்டு இல்ல, ஒன்பது.</li>
+            <li>அரிசி நாலு மூட்டை. சக்கரை அஞ்சு பாக்கெட். முட்டை பத்து வந்திருக்கு, அதுல ஒன்னு ஒடஞ்சிருக்கு. சோப்பு அஞ்சு கட்டி.</li>
+            <li>சரி, confirm.</li>
+          </ol>
+        </details>
+      </section>
+      <section class="card order" aria-labelledby="order-title">
+        <div class="card-heading">
+          <h2 id="order-title">Order summary</h2>
+          <button id="edit-order" class="secondary" type="button" aria-controls="order-editor" aria-expanded="false">Edit order</button>
+          <span id="order-status" class="status" role="status">Awaiting count</span>
+        </div>
+        <form id="order-editor" class="order-editor" hidden>
+          <p class="hint">Set the quantity you ordered for each item.</p>
+          <div id="order-fields" class="order-fields"></div>
+          <div class="actions">
+            <button class="primary" type="submit">Save order</button>
+            <button id="cancel-order" class="secondary" type="button">Cancel</button>
+          </div>
+          <p id="order-error" class="hint" role="alert"></p>
+        </form>
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">Ordered</th><th scope="col">Received</th><th scope="col">Missing</th><th scope="col">Extra</th><th scope="col">Damaged</th></tr></thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+        <div class="supplier">
+          <h2>Supplier message</h2>
+          <p id="draft-hint" class="hint">Confirm the checked quantities to generate your WhatsApp draft.</p>
+          <div id="draft-panel" hidden>
+            <label for="draft">Review or edit before sharing</label>
+            <textarea id="draft" lang="ta" rows="4"></textarea>
+            <div class="actions">
+              <button id="copy" class="secondary" type="button">Copy draft</button>
+              <a id="share" class="primary" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+            </div>
+          </div>
+          <p id="draft-status" class="hint" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

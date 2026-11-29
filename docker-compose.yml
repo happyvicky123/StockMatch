@@ -1,0 +1,5 @@
+services:
+  stockmatch:
+    build: .
+    ports:
+      - "8080:8080"
