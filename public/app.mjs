@@ -22,6 +22,9 @@ const inputForm = byId("input-form");
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const standalone = window.location?.protocol === "file:";
 const orderRows = byId("order-rows");
+const orderScroll = byId("order-scroll");
+const orderHead = orderScroll.querySelector("thead");
+const desktopOrder = window.matchMedia("(min-width: 761px)");
 const editOrder = byId("edit-order");
 const orderEditor = byId("order-editor");
 const orderError = byId("order-error");
@@ -82,6 +85,40 @@ let readyTimer;
 let playback;
 let ignoreUntil = 0;
 let autoApplyTimer;
+
+function followOrder(updatedProduct) {
+  if (desktopOrder.matches) {
+    const room = window.innerHeight - orderScroll.getBoundingClientRect().top - 16;
+    orderScroll.style.setProperty("--order-room", `${Math.max(112, room)}px`);
+  }
+  const key = awaitingDamage ?? Object.keys(delivery.items).find(key => delivery.items[key].received === null);
+  for (const row of rows) {
+    if (row.dataset.product === key) row.setAttribute("aria-current", "true");
+    else row.removeAttribute("aria-current");
+  }
+  const next = rows.find(row => row.dataset.product === key);
+  const updated = rows.find(row => row.dataset.product === updatedProduct);
+  const active = updated ?? next;
+  if (!active || orderScroll.scrollHeight <= orderScroll.clientHeight) return;
+
+  let { top, bottom } = active.getBoundingClientRect();
+  const viewport = orderScroll.getBoundingClientRect();
+  const headerBottom = viewport.top + orderHead.offsetHeight;
+  if (updated && next && updated !== next) {
+    const nextBounds = next.getBoundingClientRect();
+    const combinedTop = Math.min(top, nextBounds.top);
+    const combinedBottom = Math.max(bottom, nextBounds.bottom);
+    if (combinedBottom - combinedTop <= viewport.bottom - headerBottom) {
+      top = combinedTop;
+      bottom = combinedBottom;
+    }
+  }
+  if (top < headerBottom) orderScroll.scrollTop += top - headerBottom;
+  else if (bottom > viewport.bottom) orderScroll.scrollTop += bottom - viewport.bottom;
+}
+
+followOrder();
+window.addEventListener("resize", () => followOrder(lastProduct));
 
 function updateShareLink() {
   const message = draft.value.trim();
@@ -200,6 +237,7 @@ function apply(text) {
   startDelivery.hidden = true;
   heard.textContent = text;
   const result = applyTranscript(delivery, text, awaitingDamage, lastProduct);
+  const updatedProduct = result.delivery !== delivery ? result.lastProduct : undefined;
   const appReply = deliveryReply(delivery, result);
   awaitingDamage = result.awaitingDamage;
   lastProduct = result.lastProduct;
@@ -208,6 +246,7 @@ function apply(text) {
     render();
   }
   reply.textContent = appReply;
+  followOrder(updatedProduct);
   const turn = document.createElement("li");
   turn.className = "history-turn";
   for (const [speaker, message] of [["You", text], ["StockMatch", appReply]]) {
@@ -509,6 +548,8 @@ byId("reset").addEventListener("click", () => {
   voiceStatus.textContent = idleStatus;
   manual.value = "";
   render();
+  orderScroll.scrollTop = 0;
+  followOrder();
 });
 
 draft.addEventListener("input", updateShareLink);
